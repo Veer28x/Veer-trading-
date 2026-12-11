@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>VEER Trading Journal</title>
+<script src="https://unpkg.com/lightweight-charts@4.2.2/dist/lightweight-charts.standalone.production.js"></script>
+<style>
+:root{--bg:#070b0d;--panel:#10181b;--panel2:#131f22;--line:#203034;--green:#00e6a0;--muted:#829398;--red:#ff6375;--white:#eef8f5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font-family:Inter,system-ui,Arial,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}
+#intro{min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;overflow:hidden;position:relative;background:radial-gradient(ellipse at center,#092a2a 0,#071115 42%,#070b0d 75%)}
+#intro:before{content:"";position:absolute;inset:-20%;pointer-events:none;background-image:linear-gradient(90deg,transparent 49.7%,#00e6a00c 50%,transparent 50.3%),linear-gradient(transparent 49.7%,#00e6a00c 50%,transparent 50.3%);background-size:54px 54px;mask-image:radial-gradient(ellipse at center,#000 0,transparent 68%);animation:gridDrift 18s linear infinite}
+.introContent{position:relative;z-index:1}.introLogo{width:190px;height:135px;margin:0 auto 8px;filter:drop-shadow(0 0 18px #00e6a044);animation:logoFloat 3.6s ease-in-out infinite}.introLogo svg{width:100%;height:100%;overflow:visible}
+.wick{stroke:#00e6a0;stroke-width:4;stroke-linecap:round}.candle{fill:#00e6a0;filter:url(#logoGlow);transform-box:fill-box;transform-origin:center bottom;animation:candleRise 1.8s ease-in-out infinite alternate}.candle2{animation-delay:.22s}.candle3{animation-delay:.44s}.candle4{animation-delay:.66s}
+.logoTrend{fill:none;stroke:#d7fff2;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:260;stroke-dashoffset:260;animation:drawTrend 2.2s ease forwards;filter:drop-shadow(0 0 5px #00e6a0)}.logoArrow{fill:none;stroke:#d7fff2;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0;animation:fadeArrow .4s 1.8s forwards}
+.introTitle{font-size:30px;letter-spacing:7px;font-weight:900;margin:12px 0 8px;color:#eef8f5}.sub{color:var(--muted);letter-spacing:4px;font-size:12px}.tagline{color:#9aabad;margin:26px 0 36px}.primary{background:var(--green);color:#03110d;border:0;border-radius:13px;padding:16px 24px;font-weight:900;box-shadow:0 0 28px #00e6a033}
+@keyframes candleRise{from{transform:scaleY(.72);opacity:.72}to{transform:scaleY(1.08);opacity:1}}@keyframes drawTrend{to{stroke-dashoffset:0}}@keyframes fadeArrow{to{opacity:1}}@keyframes logoFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}@keyframes gridDrift{to{transform:translate3d(54px,54px,0)}}
+@media(max-width:380px){.introTitle{font-size:25px;letter-spacing:5px}.introLogo{width:165px;height:118px}}
+#app{display:none;min-height:100vh;padding-bottom:78px}.top{height:62px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#080e10ee;backdrop-filter:blur(12px);z-index:5}.brand{font-weight:900;letter-spacing:2px}.brand b{color:var(--green)}.status{font-size:11px;color:var(--green)}main{padding:18px 14px;max-width:900px;margin:auto}.page{display:none}.page.active{display:block}.eyebrow{font-size:10px;color:var(--green);letter-spacing:2px;font-weight:800}.heading{font-size:24px;font-weight:900;margin:7px 0 18px}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{background:linear-gradient(145deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:11px}.metric{font-size:23px;font-weight:850;margin-top:8px}.metric.green{color:var(--green)}.metric.red{color:var(--red)}.label{font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.btn{border:1px solid var(--line);background:#172326;color:var(--white);border-radius:10px;padding:10px 12px;font-weight:700}.btn.active,.btn.green{background:var(--green);color:#04130e;border-color:var(--green)}.btn.danger{color:var(--red)}.nav{position:fixed;bottom:0;left:0;right:0;z-index:10;background:#0b1214;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 3px max(8px,env(safe-area-inset-bottom))}.nav button{background:none;border:0;color:#7f9295;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:16%;padding:5px 0}.nav button span{font-size:19px}.nav button.active{color:var(--green)}.price{font-size:29px;font-weight:900;letter-spacing:-1px}.up{color:var(--green)}.down{color:var(--red)}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}.field.full{grid-column:1/-1}.field label{font-size:11px;color:var(--muted)}input,select,textarea{width:100%;background:#081113;border:1px solid #26383b;color:var(--white);border-radius:9px;padding:12px;outline:none}input:focus,select:focus,textarea:focus{border-color:var(--green)}textarea{min-height:75px;resize:vertical}.wide{width:100%}.chartWrap{height:330px;width:100%;position:relative}.chartTools{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}.chartTools .btn{padding:7px 10px;font-size:12px}.table{width:100%;border-collapse:collapse;font-size:12px}.table th,.table td{text-align:left;padding:11px 7px;border-bottom:1px solid var(--line);white-space:nowrap}.table th{color:var(--muted);font-weight:600}.scroll{overflow-x:auto}.empty{text-align:center;color:var(--muted);padding:25px 10px;font-size:13px}.pill{font-size:10px;padding:4px 8px;border-radius:20px;background:#17352d;color:var(--green)}.pill.loss{background:#351b24;color:var(--red)}.note{font-size:11px;color:var(--muted);line-height:1.5}.toast{position:fixed;top:72px;left:50%;transform:translateX(-50%);background:#16352e;border:1px solid #1a7054;padding:10px 15px;border-radius:10px;z-index:30;display:none;font-size:12px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.nav{left:50%;transform:translateX(-50%);max-width:720px;border:1px solid var(--line);border-radius:16px 16px 0 0}.chartWrap{height:430px}}
+
+.candleTimer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0 10px;padding:10px 13px;border:1px solid #243638;border-radius:10px;background:#0b1517;color:#91a4a7;font-size:11px;font-weight:800;letter-spacing:1.1px}
+.candleTimer b{color:#00d99a;font-size:15px;letter-spacing:.5px;font-variant-numeric:tabular-nums}
+</style></head>
+<body>
+<section id="intro"><div class="introContent">
+<div class="introLogo" aria-label="VEER Trading animated candlestick logo">
+<svg viewBox="0 0 220 150" role="img" aria-label="Candlestick chart logo">
+<defs><filter id="logoGlow"><feGaussianBlur stdDeviation="5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<path class="logoTrend" d="M18 116 L67 91 L104 101 L157 48 L199 25"/><path class="logoArrow" d="M177 24 L200 24 L198 47"/>
+<g><line x1="42" y1="52" x2="42" y2="124" class="wick"/><rect x="32" y="76" width="20" height="31" rx="3" class="candle candle1"/>
+<line x1="91" y1="36" x2="91" y2="116" class="wick"/><rect x="81" y="58" width="20" height="39" rx="3" class="candle candle2"/>
+<line x1="140" y1="20" x2="140" y2="91" class="wick"/><rect x="130" y="39" width="20" height="34" rx="3" class="candle candle3"/>
+<line x1="184" y1="8" x2="184" y2="63" class="wick"/><rect x="174" y="19" width="20" height="27" rx="3" class="candle candle4"/></g></svg></div>
+<div class="introTitle">VEER TRADING</div><div class="sub">PERSONAL TRADING JOURNAL</div><div class="tagline">Analyze. Execute. Improve.</div>
+<button class="primary" onclick="launch()">INITIALIZE SYSTEM ↗</button></div></section>
+<div id="app">
+<header class="top"><div class="brand">VEER <span class="muted">TRADING</span></div><div class="status" id="connection">● CONNECTING</div></header>
+<main>
+<section class="page active" id="dashboard"><div class="eyebrow">OVERVIEW / 01</div><div class="heading">Dashboard</div>
+<div class="card"><div class="row"><div><div class="label">BTCUSD · DELTA EXCHANGE</div><div class="price" id="dashPrice">Loading…</div><div class="note" id="dashChange">Live market price</div></div><span class="pill" id="marketState">LIVE FEED</span></div></div>
+<div class="grid">
+<div class="card"><div class="label">Total Trades</div><div class="metric" id="totalTrades">0</div></div>
+<div class="card"><div class="label">Win Rate</div><div class="metric green" id="winRate">0%</div></div>
+<div class="card"><div class="label">Net P/L</div><div class="metric" id="netPL">₹0.00</div></div>
+<div class="card"><div class="label">Wins / Losses</div><div class="metric" id="winLoss">0 / 0</div></div>
+</div>
+<div class="card"><div class="row"><b>Recent Trades</b><button class="btn" onclick="showPage('journal')">View all ↗</button></div><div id="recentTrades" class="empty">No trades yet. Add your first trade.</div></div>
+<div class="card"><div class="row"><b>Quick actions</b></div><div class="row" style="margin-top:12px"><button class="btn green" onclick="showPage('newtrade')">＋ New Trade</button><button class="btn" onclick="showPage('charts')">Open Charts ↗</button></div></div>
+</section>
+<section class="page" id="market"><div class="eyebrow">MARKETS / 02</div><div class="heading">Live Market</div>
+<div class="card"><div class="row"><div><div class="label">Selected Contract</div><select id="marketSymbol" onchange="changeSymbol(this.value)">
+<option value="BTCUSD">BTCUSD · Delta</option><option value="ETHUSD">ETHUSD · Delta</option><option value="SOLUSD">SOLUSD · Delta</option>
+<optgroup label="Forex · TradingView"><option value="TV|FX:EURUSD">EUR/USD</option><option value="TV|FX:GBPUSD">GBP/USD</option><option value="TV|FX:USDJPY">USD/JPY</option><option value="TV|FX:AUDUSD">AUD/USD</option><option value="TV|FX:USDCAD">USD/CAD</option><option value="TV|FX:USDCHF">USD/CHF</option><option value="TV|FX:NZDUSD">NZD/USD</option><option value="TV|FX:EURGBP">EUR/GBP</option><option value="TV|FX:EURJPY">EUR/JPY</option><option value="TV|FX:GBPJPY">GBP/JPY</option><option value="TV|FX:EURAUD">EUR/AUD</option><option value="TV|FX:GBPAUD">GBP/AUD</option><option value="TV|FX:EURCHF">EUR/CHF</option><option value="TV|FX:EURCAD">EUR/CAD</option><option value="TV|FX:GBPCHF">GBP/CHF</option><option value="TV|FX:GBPCAD">GBP/CAD</option><option value="TV|FX:AUDJPY">AUD/JPY</option><option value="TV|FX:CADJPY">CAD/JPY</option><option value="TV|FX:CHFJPY">CHF/JPY</option><option value="TV|FX:NZDJPY">NZD/JPY</option><option value="TV|FX:EURNZD">EUR/NZD</option><option value="TV|FX:GBPNZD">GBP/NZD</option><option value="TV|FX:AUDCAD">AUD/CAD</option><option value="TV|FX:AUDCHF">AUD/CHF</option><option value="TV|FX:AUDNZD">AUD/NZD</option><option value="TV|FX:CADCHF">CAD/CHF</option><option value="TV|FX:NZDCAD">NZD/CAD</option><option value="TV|FX:NZDCHF">NZD/CHF</option></optgroup>
+<optgroup label="Gold & Metals · TradingView"><option value="TV|OANDA:XAUUSD">XAU/USD · Gold</option><option value="TV|OANDA:XAGUSD">XAG/USD · Silver</option><option value="TV|TVC:GOLD">Gold Futures</option><option value="TV|TVC:SILVER">Silver Futures</option><option value="TV|TVC:PLATINUM">Platinum</option><option value="TV|TVC:COPPER">Copper</option></optgroup>
+<optgroup label="More Crypto · TradingView"><option value="TV|BINANCE:BTCUSDT">BTC/USDT</option><option value="TV|BINANCE:ETHUSDT">ETH/USDT</option><option value="TV|BINANCE:BNBUSDT">BNB/USDT</option><option value="TV|BINANCE:SOLUSDT">SOL/USDT</option><option value="TV|BINANCE:XRPUSDT">XRP/USDT</option><option value="TV|BINANCE:ADAUSDT">ADA/USDT</option><option value="TV|BINANCE:DOGEUSDT">DOGE/USDT</option><option value="TV|BINANCE:AVAXUSDT">AVAX/USDT</option><option value="TV|BINANCE:LINKUSDT">LINK/USDT</option><option value="TV|BINANCE:DOTUSDT">DOT/USDT</option><option value="TV|BINANCE:TRXUSDT">TRX/USDT</option><option value="TV|BINANCE:LTCUSDT">LTC/USDT</option><option value="TV|BINANCE:TONUSDT">TON/USDT</option><option value="TV|BINANCE:SHIBUSDT">SHIB/USDT</option></optgroup></select></div><span class="pill" id="marketLive">CONNECTING</span></div><div class="price" id="marketPrice" style="margin-top:15px">—</div><div class="muted" id="marketMeta">Delta Exchange India · Public market feed</div></div>
+<div class="grid"><div class="card"><div class="label">24H High</div><div class="metric" id="high">—</div></div><div class="card"><div class="label">24H Low</div><div class="metric" id="low">—</div></div><div class="card"><div class="label">24H Volume</div><div class="metric" id="volume">—</div></div><div class="card"><div class="label">Mark Price</div><div class="metric" id="mark">—</div></div></div>
+<p class="note">Crypto quotes use Delta Exchange public feeds. Forex and metals charts use TradingView embedded market data; availability and real-time status depend on the provider and exchange data permissions.</p></section>
+<section class="page" id="charts"><div class="eyebrow">TECHNICAL ANALYSIS / 03</div><div class="heading">Live Charts</div>
+<div class="card"><div class="row"><select id="chartSymbol" onchange="changeChartSymbol(this.value)">
+<option value="BTCUSD">BTCUSD · Delta</option><option value="ETHUSD">ETHUSD · Delta</option><option value="SOLUSD">SOLUSD · Delta</option>
+<optgroup label="Forex · TradingView"><option value="TV|FX:EURUSD">EUR/USD</option><option value="TV|FX:GBPUSD">GBP/USD</option><option value="TV|FX:USDJPY">USD/JPY</option><option value="TV|FX:AUDUSD">AUD/USD</option><option value="TV|FX:USDCAD">USD/CAD</option><option value="TV|FX:USDCHF">USD/CHF</option><option value="TV|FX:NZDUSD">NZD/USD</option><option value="TV|FX:EURGBP">EUR/GBP</option><option value="TV|FX:EURJPY">EUR/JPY</option><option value="TV|FX:GBPJPY">GBP/JPY</option><option value="TV|FX:EURAUD">EUR/AUD</option><option value="TV|FX:GBPAUD">GBP/AUD</option><option value="TV|FX:EURCHF">EUR/CHF</option><option value="TV|FX:EURCAD">EUR/CAD</option><option value="TV|FX:GBPCHF">GBP/CHF</option><option value="TV|FX:GBPCAD">GBP/CAD</option><option value="TV|FX:AUDJPY">AUD/JPY</option><option value="TV|FX:CADJPY">CAD/JPY</option><option value="TV|FX:CHFJPY">CHF/JPY</option><option value="TV|FX:NZDJPY">NZD/JPY</option><option value="TV|FX:EURNZD">EUR/NZD</option><option value="TV|FX:GBPNZD">GBP/NZD</option><option value="TV|FX:AUDCAD">AUD/CAD</option><option value="TV|FX:AUDCHF">AUD/CHF</option><option value="TV|FX:AUDNZD">AUD/NZD</option><option value="TV|FX:CADCHF">CAD/CHF</option><option value="TV|FX:NZDCAD">NZD/CAD</option><option value="TV|FX:NZDCHF">NZD/CHF</option></optgroup>
+<optgroup label="Gold & Metals · TradingView"><option value="TV|OANDA:XAUUSD">XAU/USD · Gold</option><option value="TV|OANDA:XAGUSD">XAG/USD · Silver</option><option value="TV|TVC:GOLD">Gold Futures</option><option value="TV|TVC:SILVER">Silver Futures</option><option value="TV|TVC:PLATINUM">Platinum</option><option value="TV|TVC:COPPER">Copper</option></optgroup>
+<optgroup label="More Crypto · TradingView"><option value="TV|BINANCE:BTCUSDT">BTC/USDT</option><option value="TV|BINANCE:ETHUSDT">ETH/USDT</option><option value="TV|BINANCE:BNBUSDT">BNB/USDT</option><option value="TV|BINANCE:SOLUSDT">SOL/USDT</option><option value="TV|BINANCE:XRPUSDT">XRP/USDT</option><option value="TV|BINANCE:ADAUSDT">ADA/USDT</option><option value="TV|BINANCE:DOGEUSDT">DOGE/USDT</option><option value="TV|BINANCE:AVAXUSDT">AVAX/USDT</option><option value="TV|BINANCE:LINKUSDT">LINK/USDT</option><option value="TV|BINANCE:DOTUSDT">DOT/USDT</option><option value="TV|BINANCE:TRXUSDT">TRX/USDT</option><option value="TV|BINANCE:LTCUSDT">LTC/USDT</option><option value="TV|BINANCE:TONUSDT">TON/USDT</option><option value="TV|BINANCE:SHIBUSDT">SHIB/USDT</option></optgroup></select><div class="price" style="font-size:17px" id="chartPrice">—</div></div>
+<div class="chartTools" id="timeButtons"><button class="btn active" data-res="1m">1m</button><button class="btn" data-res="5m">5m</button><button class="btn" data-res="15m">15m</button><button class="btn" data-res="1h">1H</button><button class="btn" data-res="4h">4H</button><button class="btn" data-res="1d">1D</button><button class="btn" data-res="1w">1W</button><button class="btn" data-res="1mo">1M</button></div><div class="candleTimer" id="candleCountdown">CANDLE CLOSES IN <b>--:--</b></div><div id="chart" class="chartWrap"></div><div id="tvChart" class="chartWrap" style="display:none;min-height:440px"></div><div class="note" id="chartStatus">Loading Delta Exchange candles…</div></div>
+<p class="note">Crypto charts use Delta Exchange OHLC candles and WebSocket updates. Forex, metals and additional crypto pairs use TradingView candlestick charts. Internet required.</p></section>
+<section class="page" id="newtrade"><div class="eyebrow">TRADE EXECUTION LOG / 04</div><div class="heading">New Trade</div>
+<div class="card"><form id="tradeForm"><div class="formgrid">
+<div class="field"><label>Market / Pair</label><select id="pair"><option>BTCUSD</option><option>ETHUSD</option><option>SOLUSD</option><option>EUR/USD</option><option>GBP/USD</option><option>USD/JPY</option><option>AUD/USD</option><option>USD/CAD</option><option>USD/CHF</option><option>NZD/USD</option><option>EUR/GBP</option><option>EUR/JPY</option><option>GBP/JPY</option><option>XAU/USD · Gold</option><option>XAG/USD · Silver</option><option>Other</option></select></div>
+<div class="field"><label>Direction</label><select id="side"><option value="LONG">LONG</option><option value="SHORT">SHORT</option></select></div>
+<div class="field"><label>Entry Price</label><input id="entry" type="number" step="any" required placeholder="0.00"></div>
+<div class="field"><label>Exit Price</label><input id="exit" type="number" step="any" required placeholder="0.00"></div>
+<div class="field"><label>Stop Loss</label><input id="sl" type="number" step="any" placeholder="Optional"></div>
+<div class="field"><label>Take Profit</label><input id="tp" type="number" step="any" placeholder="Optional"></div>
+<div class="field"><label>Quantity / Size</label><input id="qty" type="number" step="any" required placeholder="1"></div>
+<div class="field"><label>Fees (₹)</label><input id="fees" type="number" step="any" value="0"></div>
+<div class="field"><label>Strategy</label><input id="strategy" placeholder="Breakout, SMC, etc."></div>
+<div class="field"><label>Trade Date</label><input id="tradeDate" type="date" required></div>
+<div class="field full"><label>Notes / What did you learn?</label><textarea id="notes" placeholder="Setup, emotions, mistakes, lessons…"></textarea></div>
+</div><div class="card" style="background:#081113"><div class="label">Estimated P/L</div><div class="metric green" id="previewPL">₹0.00</div><div class="note">Calculated as (exit − entry) × quantity for LONG; reversed for SHORT; fees deducted. Confirm contract multiplier separately if applicable.</div></div><button class="primary wide" type="submit">SAVE TRADE TO JOURNAL</button></form></div></section>
+<section class="page" id="journal"><div class="eyebrow">TRADE RECORDS / 05</div><div class="heading">Journal & History</div><div class="card"><div class="row"><b>All Trades</b><button class="btn" onclick="exportCSV()">Export CSV ↓</button></div><div class="scroll" id="journalTable"><div class="empty">No trades recorded.</div></div></div></section>
+<section class="page" id="analytics"><div class="eyebrow">PERFORMANCE / 06</div><div class="heading">Analytics</div><div class="grid"><div class="card"><div class="label">Average Win</div><div class="metric green" id="avgWin">₹0</div></div><div class="card"><div class="label">Average Loss</div><div class="metric red" id="avgLoss">₹0</div></div><div class="card"><div class="label">Best Trade</div><div class="metric green" id="bestTrade">₹0</div></div><div class="card"><div class="label">Worst Trade</div><div class="metric red" id="worstTrade">₹0</div></div></div><div class="card"><b>Performance Summary</b><div id="analyticsSummary" class="empty">Save trades to see your performance.</div></div></section>
+<section class="page" id="settings"><div class="eyebrow">PREFERENCES / 07</div><div class="heading">Settings</div><div class="card"><b>Local journal data</b><p class="note">Your trade records are stored in this browser on this device using LocalStorage. Clearing browser/app data may erase them.</p><button class="btn" onclick="exportCSV()">Export backup CSV</button></div><div class="card"><b>Reset journal</b><p class="note">This permanently deletes all locally saved trades from this app.</p><button class="btn danger" onclick="clearTrades()">Delete all trades</button></div><div class="card"><b>About VEER</b><p class="note">Personal Trading Journal · Analyze. Execute. Improve.</p></div></section>
+</main>
+<nav class="nav">
+<button class="active" data-page="dashboard" onclick="showPage('dashboard')"><span>⌂</span>Home</button>
+<button data-page="market" onclick="showPage('market')"><span>◉</span>Market</button>
+<button data-page="charts" onclick="showPage('charts')"><span>▥</span>Charts</button>
+<button data-page="newtrade" onclick="showPage('newtrade')"><span>＋</span>Trade</button>
+<button data-page="journal" onclick="showPage('journal')"><span>▤</span>Journal</button>
+<button data-page="analytics" onclick="showPage('analytics')"><span>◫</span>Stats</button>
+<button data-page="settings" onclick="showPage('settings')"><span>⚙</span>More</button>
+</nav></div><div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id), BASE='https://api.india.delta.exchange';
+let trades=JSON.parse(localStorage.getItem('veerTradesV1')||'[]'), symbol='BTCUSD', resolution='1m', ws=null, chart=null, candleSeries=null, marketSocket=null, lastPrice=null, tvSymbol=null;
+function launch(){$('intro').style.display='none';$('app').style.display='block';$('tradeDate').value=new Date().toISOString().slice(0,10);refreshAll();connectMarket();initChart();updateCandleCountdown();setInterval(updateCandleCountdown,1000);}
+function showPage(id){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ $(id).classList.add('active');
+ document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
+ if(id==='charts'){
+  setTimeout(()=>{
+   if(tvSymbol){loadTradingViewChart();return}
+   if(chart){
+    const el=$('chart');
+    chart.applyOptions({width:Math.max(el.clientWidth,300),height:Math.max(el.clientHeight,360)});
+    if(chart.timeScale) chart.timeScale().fitContent();
+   }
+   if(!chart || !candleSeries) initChart();
+   else loadCandles();
+  },220);
+ }
+ if(id==='dashboard'||id==='journal'||id==='analytics')refreshAll();
+ window.scrollTo(0,0);
+}
+function toast(s){$('toast').textContent=s;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2200)}
+function money(n){return '₹'+Number(n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function plFor(t){let v=(Number(t.exit)-Number(t.entry))*Number(t.qty)*(t.side==='SHORT'?-1:1)-Number(t.fees||0);return v}
+function refreshAll(){localStorage.setItem('veerTradesV1',JSON.stringify(trades));let wins=trades.filter(t=>plFor(t)>0),loss=trades.filter(t=>plFor(t)<0),net=trades.reduce((a,t)=>a+plFor(t),0);$('totalTrades').textContent=trades.length;$('winRate').textContent=(trades.length?(wins.length/trades.length*100):0).toFixed(1)+'%';$('netPL').textContent=money(net);$('netPL').className='metric '+(net>=0?'green':'red');$('winLoss').textContent=wins.length+' / '+loss.length;
+$('recentTrades').innerHTML=trades.length?trades.slice(-4).reverse().map(t=>tradeRow(t,false)).join(''):'<div class="empty">No trades yet. Add your first trade.</div>';
+$('journalTable').innerHTML=trades.length?'<table class="table"><thead><tr><th>Date</th><th>Pair</th><th>Side</th><th>P/L</th><th></th></tr></thead><tbody>'+trades.slice().reverse().map((t)=>`<tr><td>${esc(t.date)}</td><td>${esc(t.pair)}</td><td>${t.side}</td><td class="${plFor(t)>=0?'up':'down'}">${money(plFor(t))}</td><td><button class="btn danger" onclick="deleteTrade('${t.id}')">×</button></td></tr>`).join('')+'</tbody></table>':'<div class="empty">No trades recorded.</div>';
+let avw=wins.length?wins.reduce((a,t)=>a+plFor(t),0)/wins.length:0,avl=loss.length?loss.reduce((a,t)=>a+plFor(t),0)/loss.length:0,vals=trades.map(plFor);$('avgWin').textContent=money(avw);$('avgLoss').textContent=money(avl);$('bestTrade').textContent=money(vals.length?Math.max(...vals):0);$('worstTrade').textContent=money(vals.length?Math.min(...vals):0);$('analyticsSummary').textContent=trades.length?`You have logged ${trades.length} trades. ${wins.length} profitable and ${loss.length} losing. Net result: ${money(net)}.`:'Save trades to see your performance.'}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function tradeRow(t,del){return `<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line)"><div><b>${esc(t.pair)} · ${t.side}</b><div class="note">${esc(t.date)} · ${esc(t.strategy||'No strategy')}</div></div><div class="${plFor(t)>=0?'up':'down'}" style="font-weight:800">${money(plFor(t))}</div></div>`}
+function deleteTrade(id){if(confirm('Delete this trade?')){trades=trades.filter(t=>t.id!==id);refreshAll()}}
+function clearTrades(){if(confirm('Delete ALL saved trades?')){trades=[];refreshAll();toast('Journal cleared')}}
+function updatePreview(){let e=+$('entry').value,x=+$('exit').value,q=+$('qty').value,f=+$('fees').value,s=$('side').value;let p=((x-e)*(s==='SHORT'?-1:1)*q)-f;$('previewPL').textContent=money(p);$('previewPL').className='metric '+(p>=0?'green':'red')}
+['entry','exit','qty','fees','side'].forEach(id=>$(id).addEventListener('input',updatePreview));
+$('tradeForm').addEventListener('submit',e=>{e.preventDefault();let t={id:Date.now().toString(),pair:$('pair').value,side:$('side').value,entry:+$('entry').value,exit:+$('exit').value,sl:+$('sl').value||null,tp:+$('tp').value||null,qty:+$('qty').value,fees:+$('fees').value||0,strategy:$('strategy').value,date:$('tradeDate').value,notes:$('notes').value};if(!(t.entry>0&&t.exit>0&&t.qty>0)){toast('Enter valid entry, exit and quantity');return}trades.push(t);refreshAll();e.target.reset();$('tradeDate').value=new Date().toISOString().slice(0,10);updatePreview();toast('Trade saved successfully');showPage('journal')});
+
+let marketReconnectTimer=null, candleReconnectTimer=null, candleLoadToken=0, marketFeedToken=0;
+let currentCandles=[], chartLastPrice=null;
+
+function toSeconds(value){
+ let n=Number(value);
+ if(!Number.isFinite(n)||n<=0)return 0;
+ if(n>1e14)n=Math.floor(n/1e6);       // microseconds -> seconds
+ else if(n>1e11)n=Math.floor(n/1e3);  // milliseconds -> seconds
+ return Math.floor(n);
+}
+function frameSeconds(res){
+ return ({'1m':60,'3m':180,'5m':300,'15m':900,'30m':1800,'1h':3600,'2h':7200,'4h':14400,'6h':21600,'12h':43200,'1d':86400,'1w':604800})[res]||60;
+}
+function candleBucket(timestamp,res){
+ const t=toSeconds(timestamp);
+ if(!t)return 0;
+ if(res==='1w'){
+  const d=new Date(t*1000);
+  const daysFromMonday=(d.getUTCDay()+6)%7;
+  d.setUTCHours(0,0,0,0);
+  d.setUTCDate(d.getUTCDate()-daysFromMonday);
+  return Math.floor(d.getTime()/1000);
+ }
+ const span=frameSeconds(res);
+ return Math.floor(t/span)*span;
+}
+function cleanCandle(c){
+ const time=toSeconds(c.time??c.t??c.timestamp);
+ const open=Number(c.open??c.o), high=Number(c.high??c.h), low=Number(c.low??c.l), close=Number(c.close??c.c);
+ if(!time||![open,high,low,close].every(Number.isFinite)||![open,high,low,close].every(v=>v>0))return null;
+ return {time,open,high:Math.max(high,open,close),low:Math.min(low,open,close),close};
+}
+function monthlyCandles(daily){
+ const byMonth=new Map();
+ for(const c of daily){
+  const d=new Date(c.time*1000), monthTime=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1)/1000;
+  const old=byMonth.get(monthTime);
+  if(!old)byMonth.set(monthTime,{time:monthTime,open:c.open,high:c.high,low:c.low,close:c.close});
+  else {old.high=Math.max(old.high,c.high);old.low=Math.min(old.low,c.low);old.close=c.close;}
+ }
+ return [...byMonth.values()].sort((a,b)=>a.time-b.time);
+}
+function closeMarketSocket(){
+ if(marketReconnectTimer){clearTimeout(marketReconnectTimer);marketReconnectTimer=null;}
+ if(marketSocket){const old=marketSocket;marketSocket=null;old.onclose=null;old.onmessage=null;try{old.close();}catch(e){}}
+}
+function closeCandleSocket(){
+ if(candleReconnectTimer){clearTimeout(candleReconnectTimer);candleReconnectTimer=null;}
+ if(ws){const old=ws;ws=null;old.onclose=null;old.onmessage=null;try{old.close();}catch(e){}}
+}
+async function connectMarket(){
+ closeMarketSocket();
+ const token=++marketFeedToken, activeSymbol=symbol;
+ $('connection').textContent='● CONNECTING';
+ try{
+  const response=await fetch(BASE+'/v2/tickers/'+encodeURIComponent(activeSymbol),{headers:{Accept:'application/json'},cache:'no-store'});
+  const json=await response.json();
+  if(token===marketFeedToken&&symbol===activeSymbol&&json.result)updateTicker(json.result);
+ }catch(e){if(token===marketFeedToken)$('connection').textContent='● LIVE FEED WAITING';}
+ if(token!==marketFeedToken||symbol!==activeSymbol)return;
+ let socket;
+ try{socket=new WebSocket('wss://public-socket.india.delta.exchange');}catch(e){$('connection').textContent='● FEED UNAVAILABLE';return;}
+ marketSocket=socket;
+ socket.onopen=()=>{
+  if(socket!==marketSocket||token!==marketFeedToken)return;
+  socket.send(JSON.stringify({type:'subscribe',payload:{channels:[{name:'ticker',symbols:[activeSymbol]}]}}));
+  $('connection').textContent='● MARKET CONNECTED';
+ };
+ socket.onmessage=(event)=>{
+  if(socket!==marketSocket||token!==marketFeedToken)return;
+  let msg;try{msg=JSON.parse(event.data);}catch(e){return;}
+  if(msg.type==='ticker'){
+   let item=Array.isArray(msg.d)?msg.d.find(x=>x.s===activeSymbol):null;
+   if(item){
+    const ohlc=Array.isArray(item.ohlc)?item.ohlc:[];
+    const ltpChange=Number(ohlc[0])>0?((Number(ohlc[3])-Number(ohlc[0]))/Number(ohlc[0]))*100:Number(item.m24hc||0);
+    updateTicker({symbol:item.s,last_price:ohlc[3],high:ohlc[1],low:ohlc[2],mark_price:item.m,change_percentage:ltpChange,volume:item.to?.[0]});
+   }else if(msg.sy===activeSymbol){
+    updateTicker(msg);
+   }
+  }
+ };
+ socket.onerror=()=>{if(socket===marketSocket)$('connection').textContent='● FEED ISSUE';};
+ socket.onclose=()=>{
+  if(socket!==marketSocket||token!==marketFeedToken)return;
+  $('connection').textContent='● RECONNECTING';
+  marketReconnectTimer=setTimeout(()=>{if(symbol===activeSymbol&&token===marketFeedToken)connectMarket();},5000);
+ };
+}
+function updateTicker(t){
+ const ohlc=Array.isArray(t.ohlc)?t.ohlc:[];
+ const price=Number(t.last_price??t.close??t.price??ohlc[3]??t.p);
+ const high=Number(t.high??t.high_24h??ohlc[1]), low=Number(t.low??t.low_24h??ohlc[2]);
+ const volume=Number(t.volume??t.volume_24h??t.turnover??0), mark=Number(t.mark_price??t.m);
+ const change=Number(t.change_percentage??t.change_percent??t.ltp_change_24h??t.m24hc??0);
+ if(Number.isFinite(price)&&price>0){
+  lastPrice=price;
+  $('dashPrice').textContent=price.toLocaleString('en-IN',{maximumFractionDigits:2});
+  $('marketPrice').textContent=price.toLocaleString('en-IN',{maximumFractionDigits:2});
+  $('chartPrice').textContent=price.toLocaleString('en-IN',{maximumFractionDigits:2});
+  if(resolution==='1mo'&&currentCandles.length)updateCurrentMonthlyCandle(price);
+ }
+ $('marketMeta').textContent=(t.symbol||symbol)+' · Delta Exchange India';
+ $('high').textContent=Number.isFinite(high)&&high>0?high.toLocaleString('en-IN'):'—';
+ $('low').textContent=Number.isFinite(low)&&low>0?low.toLocaleString('en-IN'):'—';
+ $('volume').textContent=Number.isFinite(volume)&&volume>0?volume.toLocaleString('en-IN',{maximumFractionDigits:2}):'—';
+ $('mark').textContent=Number.isFinite(mark)&&mark>0?mark.toLocaleString('en-IN'):'—';
+ $('dashChange').textContent=(change>=0?'+':'')+change.toFixed(2)+'% · 24H change';
+ $('dashChange').className='note '+(change>=0?'up':'down');
+ $('connection').textContent='● MARKET CONNECTED';
+}
+function updateCurrentMonthlyCandle(price){
+ const now=new Date(), monthTime=Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),1)/1000;
+ let last=currentCandles[currentCandles.length-1];
+ if(!last||last.time!==monthTime){
+  last={time:monthTime,open:price,high:price,low:price,close:price};
+  currentCandles.push(last);
+ }else{
+  last={...last,high:Math.max(last.high,price),low:Math.min(last.low,price),close:price};
+  currentCandles[currentCandles.length-1]=last;
+ }
+ candleSeries.update(last);
+}
+function changeSymbol(value){$('marketSymbol').value=value;$('chartSymbol').value=value;selectInstrument(value);}
+function changeChartSymbol(value){$('marketSymbol').value=value;$('chartSymbol').value=value;selectInstrument(value);}
+function selectInstrument(value){
+ closeCandleSocket();
+ candleLoadToken++;
+ if(value.startsWith('TV|')){
+  tvSymbol=value.slice(3);closeMarketSocket();marketFeedToken++;
+  $('chart').style.display='none';$('tvChart').style.display='block';
+  $('chartPrice').textContent='TradingView chart';
+  $('dashPrice').textContent='—';$('marketPrice').textContent='View chart for live price';
+  $('marketMeta').textContent=tvSymbol+' · TradingView';
+  $('marketLive').textContent='TRADINGVIEW';$('connection').textContent='● TRADINGVIEW';
+  $('chartStatus').textContent='Candlestick chart by TradingView · '+tvSymbol;
+  loadTradingViewChart();return;
+ }
+ tvSymbol=null;$('tvChart').style.display='none';$('chart').style.display='block';
+ symbol=value;currentCandles=[];connectMarket();
+ if(chart){candleSeries.setData([]);loadCandles();}
+}
+function loadTradingViewChart(){
+ const box=$('tvChart');box.innerHTML='';
+ const wrap=document.createElement('div');wrap.className='tradingview-widget-container';wrap.style.height='100%';wrap.style.width='100%';
+ const inner=document.createElement('div');inner.className='tradingview-widget-container__widget';inner.style.height='calc(100% - 32px)';inner.style.width='100%';
+ const copyright=document.createElement('div');copyright.style.cssText='font-size:11px;color:#829398;padding-top:5px';copyright.innerHTML='<a href="https://www.tradingview.com/" target="_blank" rel="noopener" style="color:#829398">Charts by TradingView</a>';
+ const script=document.createElement('script');script.type='text/javascript';script.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';script.async=true;
+ script.innerHTML=JSON.stringify({autosize:true,symbol:tvSymbol,interval:tvInterval(),timezone:'Asia/Kolkata',theme:'dark',style:'1',locale:'en',allow_symbol_change:true,calendar:false,support_host:'https://www.tradingview.com',hide_top_toolbar:false,hide_legend:false,save_image:false,withdateranges:true,details:false,hotlist:false,studies:[],watchlist:[]});
+ wrap.appendChild(inner);wrap.appendChild(copyright);wrap.appendChild(script);box.appendChild(wrap);
+}
+function tvInterval(){return ({'1m':'1','5m':'5','15m':'15','1h':'60','4h':'240','1d':'D','1w':'W','1mo':'M'})[resolution]||'1'}
+function initChart(){
+ if(!window.LightweightCharts){$('chartStatus').textContent='Chart library did not load. Check internet and refresh this page.';return;}
+ if(chart){return;}
+ const el=$('chart');
+ chart=LightweightCharts.createChart(el,{width:Math.max(el.clientWidth,300),height:Math.max(el.clientHeight,360),layout:{background:{color:'#10181b'},textColor:'#91a4a7'},grid:{vertLines:{color:'#1b2a2d'},horzLines:{color:'#1b2a2d'}},rightPriceScale:{borderColor:'#26383b'},timeScale:{borderColor:'#26383b',timeVisible:true,secondsVisible:false},crosshair:{mode:1},localization:{locale:'en-IN'}});
+ candleSeries=chart.addCandlestickSeries({upColor:'#00d99a',downColor:'#ff6375',borderUpColor:'#00d99a',borderDownColor:'#ff6375',wickUpColor:'#00d99a',wickDownColor:'#ff6375',priceLineVisible:true});
+ window.addEventListener('resize',()=>{
+  const box=$('chart');if(chart&&box.offsetParent!==null)chart.applyOptions({width:Math.max(box.clientWidth,300),height:Math.max(box.clientHeight,360)});
+ });
+ document.querySelectorAll('[data-res]').forEach(button=>button.onclick=()=>{
+  resolution=button.dataset.res;updateCandleCountdown();
+  document.querySelectorAll('[data-res]').forEach(b=>b.classList.toggle('active',b===button));
+  closeCandleSocket();candleLoadToken++;
+  if(tvSymbol)loadTradingViewChart();else loadCandles();
+ });
+}
+async function loadCandles(){
+ if(!chart||!candleSeries)return;
+ const token=++candleLoadToken, activeSymbol=symbol, activeResolution=resolution;
+ closeCandleSocket();
+ $('chartStatus').textContent='Loading '+activeSymbol+' '+activeResolution+' candles…';
+ const end=Math.floor(Date.now()/1000);
+ const isMonth=activeResolution==='1mo';
+ const apiResolution=isMonth?'1d':activeResolution;
+ const span=isMonth?86400*1900:frameSeconds(apiResolution)*300;
+ const start=end-span;
+ const url=BASE+'/v2/history/candles?resolution='+encodeURIComponent(apiResolution)+'&symbol='+encodeURIComponent(activeSymbol)+'&start='+start+'&end='+end;
+ try{
+  const response=await fetch(url,{headers:{Accept:'application/json'},cache:'no-store'});
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  const payload=await response.json();
+  if(token!==candleLoadToken||activeSymbol!==symbol||activeResolution!==resolution)return;
+  if(payload.success!==true||!Array.isArray(payload.result))throw new Error(payload.error?.message||'No candle data returned');
+  const normalized=payload.result.map(cleanCandle).filter(Boolean).sort((a,b)=>a.time-b.time);
+  const unique=new Map();normalized.forEach(c=>unique.set(c.time,c));
+  let data=[...unique.values()];
+  if(isMonth)data=monthlyCandles(data);
+  if(!data.length)throw new Error('The exchange returned no valid candles for this pair/timeframe');
+  currentCandles=data;
+  candleSeries.setData(data);$('chart').style.opacity='1';
+  const el=$('chart');chart.applyOptions({width:Math.max(el.clientWidth,300),height:Math.max(el.clientHeight,360)});
+  chart.timeScale().fitContent();
+  $('chartStatus').textContent='Delta Exchange · '+activeSymbol+' · '+activeResolution+' · '+data.length+' candles loaded';
+  if(isMonth){$('chartStatus').textContent+=' · monthly bars aggregated from daily candles';subscribeMonthlyPrice();}
+  else subscribeCandles(activeSymbol,activeResolution,token);
+ }catch(error){
+  if(token!==candleLoadToken)return;
+  $('chartStatus').textContent='Chart data error: '+error.message+'. Check internet and reload.';
+  $('chart').style.opacity='.65';
+ }
+}
+function subscribeMonthlyPrice(){
+ // Monthly candles use daily historical bars; the latest ticker updates the in-progress month.
+ $('chart').style.opacity='1';
+}
+function subscribeCandles(activeSymbol=symbol,activeResolution=resolution,token=candleLoadToken){
+ closeCandleSocket();
+ let socket;
+ try{socket=new WebSocket('wss://public-socket.india.delta.exchange');}
+ catch(e){$('chartStatus').textContent+=' · live updates unavailable';return;}
+ ws=socket;
+ socket.onopen=()=>{
+  if(socket!==ws||token!==candleLoadToken)return;
+  socket.send(JSON.stringify({type:'subscribe',payload:{channels:[{name:'candlestick_'+activeResolution,symbols:[activeSymbol]}]}}));
+ };
+ socket.onmessage=(event)=>{
+  if(socket!==ws||token!==candleLoadToken||activeSymbol!==symbol||activeResolution!==resolution)return;
+  let d;try{d=JSON.parse(event.data);}catch(e){return;}
+  if(d.type!=='candlestick_'+activeResolution||d.sy!==activeSymbol)return;
+  const rawStart=d.cst??d.candle_start_time??d.start_time??d.time;
+  const eventTime=toSeconds(rawStart)||toSeconds(d.ts);
+  const time=rawStart?toSeconds(rawStart):candleBucket(eventTime,activeResolution);
+  const open=Number(d.o), high=Number(d.h), low=Number(d.l), close=Number(d.c);
+  if(!time||![open,high,low,close].every(Number.isFinite)||![open,high,low,close].every(v=>v>0))return;
+  const candle={time,open,high:Math.max(high,open,close),low:Math.min(low,open,close),close};
+  try{
+   candleSeries.update(candle);
+   const last=currentCandles[currentCandles.length-1];
+   if(!last||last.time<candle.time)currentCandles.push(candle);
+   else if(last.time===candle.time)currentCandles[currentCandles.length-1]=candle;
+   chartLastPrice=close;$('chartPrice').textContent=close.toLocaleString('en-IN',{maximumFractionDigits:2});
+   $('chartStatus').textContent='Delta Exchange · '+activeSymbol+' · '+activeResolution+' · LIVE';
+   $('chart').style.opacity='1';
+  }catch(e){$('chartStatus').textContent='Live candle update skipped: '+e.message;}
+ };
+ socket.onerror=()=>{if(socket===ws)$('chartStatus').textContent='Historical candles loaded · live connection issue';};
+ socket.onclose=()=>{
+  if(socket!==ws||token!==candleLoadToken)return;
+  candleReconnectTimer=setTimeout(()=>{
+   if(activeSymbol===symbol&&activeResolution===resolution&&token===candleLoadToken)subscribeCandles(activeSymbol,activeResolution,token);
+  },5000);
+ };
+}
+
+function nextCandleBoundary(nowMs=Date.now()){
+ const now=new Date(nowMs);
+ const r=resolution;
+ if(r==='1mo'){
+  return Date.UTC(now.getUTCFullYear(),now.getUTCMonth()+1,1);
+ }
+ if(r==='1w'){
+  const d=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()));
+  const daysToMonday=(8-d.getUTCDay())%7||7;
+  d.setUTCDate(d.getUTCDate()+daysToMonday);
+  return d.getTime();
+ }
+ const seconds=frameSeconds(r);
+ return (Math.floor(Math.floor(nowMs/1000)/seconds)+1)*seconds*1000;
+}
+function updateCandleCountdown(){
+ const el=$('candleCountdown');
+ if(!el)return;
+ if(tvSymbol){el.innerHTML='CANDLE CLOSES IN <b>TradingView controls</b>';return;}
+ const remain=Math.max(0,Math.ceil((nextCandleBoundary()-Date.now())/1000));
+ const days=Math.floor(remain/86400);
+ const hours=Math.floor((remain%86400)/3600);
+ const minutes=Math.floor((remain%3600)/60);
+ const seconds=remain%60;
+ let value;
+ if(days>0)value=days+'d '+String(hours).padStart(2,'0')+':'+String(minutes).padStart(2,'0')+':'+String(seconds).padStart(2,'0');
+ else value=String(hours).padStart(2,'0')+':'+String(minutes).padStart(2,'0')+':'+String(seconds).padStart(2,'0');
+ el.innerHTML='CANDLE CLOSES IN <b>'+value+'</b>';
+}
+
+function exportCSV(){if(!trades.length){toast('No trades to export');return}let rows=[['Date','Pair','Side','Entry','Exit','Stop Loss','Take Profit','Quantity','Fees','P/L','Strategy','Notes'],...trades.map(t=>[t.date,t.pair,t.side,t.entry,t.exit,t.sl||'',t.tp||'',t.qty,t.fees,plFor(t),t.strategy,t.notes])];let csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='veer-trading-journal.csv';a.click();URL.revokeObjectURL(a.href)}
+</script></body></html>
